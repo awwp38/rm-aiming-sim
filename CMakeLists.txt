@@ -66,7 +66,7 @@ endif()
 find_package(CUDAToolkit)
 if(CUDAToolkit_FOUND)
     message(STATUS "CUDA found: ${CUDAToolkit_VERSION}")
-    set(USE_CUDA ON)
+    set(USE_CUDA OFF)
 else()
     message(STATUS "CUDA not found, building without GPU support")
     set(USE_CUDA OFF)
@@ -165,7 +165,7 @@ if(USE_TENSORRT)
     )
 endif()
 
-if(CUDAToolkit_FOUND)
+if(CUDAToolkit_FOUND AND USE_CUDA)
     target_link_libraries(rm_aiming_core PUBLIC
         CUDA::cudart
     )

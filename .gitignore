@@ -24,3 +24,10 @@ __pycache__/
 *.pyc
 conan_*
 *.cmake
+
+# Large files (not needed in repo)
+data/dataset/
+yolov8s.pt
+yolov8s.onnx
+*.bak
+build_wsl/

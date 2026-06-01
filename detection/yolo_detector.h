@@ -157,7 +157,9 @@ private:
     float inference_time_ms_ = 0.0f;
     float conf_thres_ = 0.5f;
     float iou_thres_ = 0.4f;
-    cv::dnn::Net dnn_net_;       // OpenCV DNN fallback
+#ifdef HAVE_OPENCV_DNN
+    cv::dnn::Net dnn_net_;
+#endif
 
     // Config
     DetectorConfig config_;

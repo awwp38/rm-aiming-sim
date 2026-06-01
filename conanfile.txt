@@ -10,7 +10,7 @@ CMakeDeps
 opencv/*:shared=True
 opencv/*:with_jpeg=False
 opencv/*:with_png=True
-opencv/*:dnn=True
+opencv/*:dnn=False
 opencv/*:with_webp=False
 opencv/*:with_tiff=False
 opencv/*:with_openexr=False
