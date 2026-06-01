@@ -1,0 +1,30 @@
+# RM-Armor-Aiming-Sim Python Dependencies
+# Core
+numpy>=1.24.0
+opencv-python>=4.8.0
+pyyaml>=6.0
+
+# YOLOv8 & Training
+ultralytics>=8.1.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# TensorRT (optional, install if using GPU)
+# tensorrt>=10.0.0
+
+# ROS2 Python (if using ROS2)
+# rclpy>=0.15.0
+
+# Utilities
+tqdm>=4.65.0
+pillow>=10.0.0
+scipy>=1.11.0
+matplotlib>=3.7.0
+
+# Data processing
+labelme>=3.23.0
+cvat-cli>=2.0.0
+
+# Jupyter (optional)
+jupyter>=1.0.0
+ipython>=8.0.0

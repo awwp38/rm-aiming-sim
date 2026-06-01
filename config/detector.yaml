@@ -1,0 +1,51 @@
+﻿# Detection Module Configuration
+detector:
+  # Model configuration
+  model_path: "data/weights/armor_yolov8s-pose.engine"  # TensorRT engine path
+  onnx_path: "data/weights/armor_yolov8s-pose.onnx"   # ONNX fallback path
+  model_type: "yolov8s-pose"                          # yolov8n/s/m/l/x-pose
+
+  # Detection mode: bbox (legacy) / keypoint (SOTA)
+  # KEYPOINT mode outputs 4 armor corners directly - eliminates bbox→corner estimation error
+  #   + Better corner accuracy (direct regression vs estimation)
+  #   + Lower E2E error for PnP solve
+  #   - Slightly slower postprocess (OKS-NMS vs IoU-NMS)
+  # BBOX mode is legacy - corners are estimated from bbox center
+  detection_mode: "keypoint"       # "bbox" | "keypoint"
+
+  # Inference parameters
+  conf_thres: 0.5
+  iou_thres: 0.4           # Used in BBOX mode
+  input_size: [640, 640]
+  max_det: 10              # Maximum detections per frame
+
+  # KEYPOINT mode specific parameters
+  kp_conf_thres: 0.3        # Minimum visibility score for each corner keypoint
+                            # Range: [0.0, 1.0]
+                            # If corner visibility < this, fall back to bbox corner
+  kp_oks_nms: true         # Use OKS-NMS instead of IoU-NMS for KEYPOINT mode
+                            # OKS (Object Keypoint Similarity) is better for armor plates
+                            # because it considers corner alignment, not bbox overlap
+  oks_giou_lambda: 0.5     # Weight for GIoU in combined NMS score (0=OKS only, 1=GIoU only)
+                            # Recommended: 0.5 (balanced)
+
+  # Device
+  device: "cuda:0"          # cuda:0, cuda:1, cpu
+  fp16: true                # Enable FP16 acceleration
+  int8: false               # Enable INT8 quantization (requires calibration)
+
+  # Class names (RoboMaster armor plates)
+  class_names:
+    0: "red_1"
+    1: "red_2"
+    2: "red_3"
+    3: "red_4"
+    4: "red_5"
+    5: "blue_1"
+    6: "blue_2"
+    7: "blue_3"
+    8: "blue_4"
+    9: "blue_5"
+    10: "outpost"
+    11: "sentinel"
+    12: "base"

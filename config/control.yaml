@@ -1,0 +1,84 @@
+# Control Module Configuration
+control:
+  # Camera intrinsic parameters (will be overwritten by calibration)
+  camera:
+    fx: 886.5331
+    fy: 886.5331
+    cx: 320.0
+    cy: 240.0
+    k1: -0.04239
+    k2: 0.14197
+    p1: 0.0
+    p2: 0.0
+    width: 640
+    height: 480
+    distortion_model: "equidistant"  # equidistant or plumb_bob
+
+  # Camera extrinsic (eye-to-hand calibration)
+  extrinsic:
+    translation: [0.0, 0.0, 0.0]   # Camera offset from gimbal center (m)
+    rotation_rpy: [0.0, 0.0, 0.0]  # Roll, Pitch, Yaw (rad)
+
+  # Armor physical dimensions
+  armor_size:
+    small:
+      width: 0.140     # meter
+      height: 0.125    # meter
+    large:
+      width: 0.230     # meter
+      height: 0.125    # meter
+
+  # Gimbal control parameters
+  gimbal:
+    # PID parameters for pitch axis
+    pitch:
+      P: 8.0
+      I: 0.0
+      D: 0.5
+      max_out: 3.14    # rad/s
+      max_iout: 0.5    # rad/s
+
+    # PID parameters for yaw axis
+    yaw:
+      P: 8.0
+      I: 0.0
+      D: 0.5
+      max_out: 3.14    # rad/s
+      max_iout: 0.5    # rad/s
+
+    # Control frequency
+    control_freq: 1000  # Hz
+
+  # Ballistic model
+  ballistic:
+    # Projectile parameters
+    init_velocity: 28.0    # m/s (to be calibrated)
+    gravity: 9.81         # m/s^2
+    air_resistance: 0.0    # drag coefficient (0 = ignore)
+
+    # Time parameters
+    dt: 0.001             # Integration step (s)
+
+    # Distance compensation
+    use_compensation: true
+    compensation_distance_max: 8.0  # m
+
+  # Target filtering
+  target_filter:
+    # Enemy team color (0=red, 1=blue)
+    target_color: 0
+
+    # Target armor ID priority
+    armor_priority: [3, 4, 2, 5, 1, 0]  # Most valuable first
+
+    # Lock behavior
+    lock_threshold: 5        # Frames to lock on target
+    unlock_threshold: 15    # Frames to lose target
+    switch_cooldown: 0.5   # s before switching targets
+
+  # Debug
+  debug:
+    visualize: true
+    draw_tracks: true
+    draw_predictions: true
+    draw_debug_info: true

@@ -1,0 +1,330 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <!--
+    RoboMaster Competition Arena - Gazebo World
+    Based on RM 2024 standard field dimensions:
+      - Field: 8m x 5m
+      - Wall height: 0.5m
+      - Blue/Red buffer zones
+    -->
+  <world name="rm_arena">
+
+    <!-- Physics -->
+    <physics name="physics" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- Scene / Lighting -->
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <!-- Lighting: Simulate competition field lighting -->
+    <light type="point" name="field_light_1">
+      <pose>2 2 3 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <attenuation>
+        <range>15</range>
+        <linear>0.05</linear>
+        <constant>0.8</constant>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <light type="point" name="field_light_2">
+      <pose>-2 -2 3 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <attenuation>
+        <range>15</range>
+        <linear>0.05</linear>
+        <constant>0.8</constant>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- Ground plane: Standard RM field mat -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="ground_link">
+        <pose>0 0 0 0 0 0</pose>
+        <collision name="ground_collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>12 8</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.8</mu>
+                <mu2>0.8</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ground_visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>12 8</size>
+            </plane>
+          </geometry>
+          <material>
+            <!-- Dark gray field mat color -->
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.2 0.2 0.2 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Field boundary walls (0.5m high) -->
+    <!-- North wall -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 4 0.25 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry><box><size>12 0.1 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>12 0.1 0.5</size></box></geometry>
+          <material>
+            <ambient>0.4 0.4 0.4 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- South wall -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -4 0.25 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry><box><size>12 0.1 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>12 0.1 0.5</size></box></geometry>
+          <material>
+            <ambient>0.4 0.4 0.4 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- East wall (Blue side) -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>6 0 0.25 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry><box><size>0.1 8 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8 0.5</size></box></geometry>
+          <material>
+            <ambient>0.1 0.2 0.8 1</ambient>
+            <diffuse>0.15 0.3 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- West wall (Red side) -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-6 0 0.25 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry><box><size>0.1 8 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 8 0.5</size></box></geometry>
+          <material>
+            <ambient>0.8 0.1 0.1 1</ambient>
+            <diffuse>1 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Enemy Robot - Spawns in Red buffer zone (simulates opponent) -->
+    <!-- Robot body (approximately 0.3m x 0.3m x 0.4m) -->
+    <model name="enemy_robot">
+      <static>false</static>
+      <pose>-3.5 0 0.2 0 0 0</pose>
+      <include>
+        <uri>model://enemy_robot</uri>
+      </include>
+      <!-- Plugin to control enemy movement and publish ground truth -->
+      <plugin name="rm_detection_plugin" filename="librm_detection_plugin.so">
+        <namespace>rm_sim</namespace>
+        <update_rate>100</update_rate>
+
+        <!-- Camera config -->
+        <camera>
+          <width>640</width>
+          <height>480</height>
+          <hfov>1.8</hfov>  <!-- ~103 degrees -->
+          <rate>60</rate>
+        </camera>
+
+        <!-- Robot config -->
+        <robot>
+          <color>red</color>
+          <armor_size>small</armor_size>
+          <num_armor_plates>4</num_armor_plates>
+        </robot>
+
+        <!-- Movement pattern -->
+        <movement>
+          <type>circular</type>
+          <center>-3.5 0</center>
+          <radius>0.8</radius>
+          <angular_speed>0.5</angular_speed>
+        </movement>
+
+        <!-- Detection parameters (simulate real detector) -->
+        <detection>
+          <conf_threshold>0.85</conf_threshold>
+          <add_noise>true</add_noise>
+          <noise_std>0.02</noise_std>
+          <occlusion_probability>0.1</occlusion_probability>
+        </detection>
+      </plugin>
+    </model>
+
+    <!-- Enemy Robot 2 (Hero type, for more complex scenarios) -->
+    <model name="enemy_hero">
+      <static>false</static>
+      <pose>-2.5 1.5 0.3 0 0 0</pose>
+      <include>
+        <uri>model://enemy_hero</uri>
+      </include>
+      <plugin name="rm_detection_plugin" filename="librm_detection_plugin.so">
+        <namespace>rm_sim</namespace>
+        <update_rate>100</update_rate>
+        <camera>
+          <width>640</width>
+          <height>480</height>
+          <hfov>1.8</hfov>
+          <rate>60</rate>
+        </camera>
+        <robot>
+          <color>red</color>
+          <armor_size>large</armor_size>
+          <num_armor_plates>4</num_armor_plates>
+        </robot>
+        <movement>
+          <type>figure_eight</type>
+          <center>-2.5 1.5</center>
+          <radius>0.5</radius>
+          <angular_speed>0.3</angular_speed>
+        </movement>
+        <detection>
+          <conf_threshold>0.85</conf_threshold>
+          <add_noise>true</add_noise>
+          <noise_std>0.02</noise_std>
+          <occlusion_probability>0.15</occlusion_probability>
+        </detection>
+      </plugin>
+    </model>
+
+    <!-- Our robot (Blue side - not visible to enemy) -->
+    <model name="our_hero_robot">
+      <static>false</static>
+      <pose>3 0 0.2 0 0 3.14159</pose>
+      <include>
+        <uri>model://our_hero_robot</uri>
+      </include>
+    </model>
+
+    <!-- Camera mount (simulates our robot's camera) -->
+    <model name="camera_mount">
+      <static>true</static>
+      <pose>3 0 0.5 0 0 3.14159</pose>
+      <link name="camera_link">
+        <pose>0 0 0.25 0 0 0</pose>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material>
+            <ambient>0.1 0.1 0.1 1</ambient>
+            <diffuse>0.2 0.2 0.2 1</diffuse>
+          </material>
+        </visual>
+        <!-- Simulated camera sensor -->
+        <sensor name="camera_sensor" type="camera">
+          <pose>0 0 0 0 0 0</pose>
+          <camera>
+            <horizontal_fov>1.8</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.05</near>
+              <far>15</far>
+            </clip>
+          </camera>
+          <always_on>true</always_on>
+          <update_rate>60</update_rate>
+          <visualize>false</visualize>
+          <plugin name="camera_publisher" filename="libgazebo_ros_camera.so">
+            <ros>
+              <namespace>/rm_sim</namespace>
+              <remapping image_raw:=camera/image_raw</remapping>
+              <remapping camera_info:=camera/camera_info</remapping>
+            </ros>
+            <camera_name>front_camera</camera_name>
+            <frame_name>camera_link</frame_name>
+            <hack_baseline>0.07</hack_baseline>
+          </plugin>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- Include the obstacles from resource files if available -->
+    <!-- Ramp/obstacle (optional) -->
+    <!--
+    <model name="ramp_1">
+      <static>true</static>
+      <pose>0 1.5 0.15 0 0.4 0</pose>
+      <link name="ramp_link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.5 0.8 0.3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 0.8 0.3</size></box></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient>
+            <diffuse>0.4 0.4 0.4 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    -->
+
+    <!-- World Plugin for Gazebo transport -->
+    <plugin name="gazebo_ros_paths" filename="libgazebo_ros_paths.so"/>
+    <plugin name="gazebo_ros_api" filename="libgazebo_ros_api.so"/>
+
+  </world>
+</sdf>

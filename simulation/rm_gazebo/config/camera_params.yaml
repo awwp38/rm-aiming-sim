@@ -1,0 +1,37 @@
+# Camera Parameters Configuration
+# Standard RoboMaster Camera Settings
+
+camera_name: "rm_camera"
+
+# Camera Intrinsics (to be calibrated)
+intrinsics:
+  fx: 886.5
+  fy: 886.5
+  cx: 320.0
+  cy: 240.0
+  k1: 0.0
+  k2: 0.0
+  p1: 0.0
+  p2: 0.0
+
+# Resolution
+resolution:
+  width: 640
+  height: 480
+
+# Camera Mount (relative to gimbal center)
+mount:
+  x: 0.0      # forward (m)
+  y: 0.0      # right (m)
+  z: 0.0      # up (m)
+  roll: 0.0   # rad
+  pitch: 0.0  # rad
+  yaw: 0.0    # rad
+
+# Gimbal Parameters
+gimbal:
+  pitch_min: -0.35    # rad
+  pitch_max: 0.35     # rad
+  yaw_min: -3.14      # rad
+  yaw_max: 3.14       # rad
+  max_angular_velocity: 3.0  # rad/s

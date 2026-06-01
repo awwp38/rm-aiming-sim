@@ -1,0 +1,53 @@
+# Tracking Module Configuration
+tracker:
+  iou_threshold: 0.3
+  conf_threshold: 0.4
+  max_age: 30
+  min_hits: 3
+  max_tracks: 20
+
+  # ===== EKF mode (P0 upgrade) =====
+  use_3d_kalman: true
+
+  # Legacy 2D Kalman
+  kalman:
+    q_position: 10.0
+    q_velocity: 1.0
+    q_acceleration: 0.1
+    r_position: 1.0
+    p_initial: 10.0
+    max_velocity: 1000.0
+
+  # 3D Kalman (11D vehicle model, per Tongji convention)
+  kalman_3d:
+    # Q: Process noise — v1=100 (accel), v2=400 (angular accel)
+    # R: Adaptive (see code)
+    # r, dL, dH are fixed (Q=0 for these states)
+    r_yaw: 0.004
+    r_pitch: 0.004
+    r_distance: 1.0
+    r_angle: 0.09
+
+  # Vehicle model
+  target:
+    default_armor_count: 4
+    small_radius: 0.15
+    large_radius: 0.25
+    armor_height_diff: 0.13
+
+  # ReID
+  reid:
+    enabled: true
+    model_path: "data/weights/reid_mobilenetv2.onnx"
+    max_cosine_distance: 0.3
+    budget: 100
+
+  # Smoothing
+  smoothing:
+    enabled: true
+    ema_alpha: 0.8
+
+  # Prediction
+  prediction:
+    horizon_ms: 50
+    enable_aim_prediction: true
